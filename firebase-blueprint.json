@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "GlobalChatMessage": {
+      "title": "GlobalChatMessage",
+      "description": "A message sent in the embedded Firebase Global Chat room.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message author."
+        },
+        "roomId": {
+          "type": "string",
+          "enum": ["global"],
+          "description": "Global room partition key."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["DEVELOPER", "RESELLER", "MEMBER"],
+          "description": "Application role badge of the sender."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content."
+        },
+        "imageBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 image attachment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "roomId", "senderName", "senderRole", "text", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/global_chat/{messageId}": {
+      "schema": { "$ref": "#/entities/GlobalChatMessage" },
+      "description": "Shared global chat messages scoped to roomId == 'global'."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ai_base_url": "https://bansos.gratis/v1",
+  "default_model": "deepseek-v4.1-flash-1017",
+  "available_models": [
+    "claude-fable-5.2",
+    "gpt-6.2-astra",
+    "glm-5.4",
+    "kimi-k3.1-pro",
+    "qwen4-max",
+    "deepseek-v4.1-flash-1017"
+  ],
+  "rtdb_url": "https://hxkipaflo-owner-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "cs_telegram": "https://t.me/YSZDEV_ONE",
+  "cs_whatsapp": "https://wa.me/6281514757150",
+  "cs_email": "mailto:cs.certer.apk@gmail.com",
+  "device_binding_enabled": true,
+  "latest_version": 1,
+  "apk_url": "https://bansos.gratis/releases/hxkipaflox-latest.apk",
+  "update_check_url": ""
+}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">hxkipaflox</string>
+    <string name="overlay_notification_channel">hxkipaflox overlay</string>
+    <string name="chat_notification_channel">hxkipaflox global chat</string>
+    <string name="update_notification_channel">hxkipaflox updates</string>
+    <string name="accessibility_service_description">memindai soal dan area crop layar secara selektif tanpa membaca panel overlay hxkipaflox.</string>
+</resources>

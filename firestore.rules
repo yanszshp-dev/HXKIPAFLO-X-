@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidGlobalMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.roomId is string && data.roomId == 'global' &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderRole in ['DEVELOPER', 'RESELLER', 'MEMBER'] &&
+             data.text is string && data.text.size() <= 1000 &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() > 0 && data.imageBase64.size() <= 600000)) &&
+             (data.text.size() > 0 || ('imageBase64' in data));
+    }
+
+    match /global_chat/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && existing().roomId == 'global';
+      allow list: if isSignedIn() && resource.data.roomId == 'global';
+
+      allow create: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'roomId', 'senderName', 'senderRole', 'text', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'roomId', 'senderName', 'senderRole', 'text', 'imageBase64', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidGlobalMessage(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().roomId == existing().roomId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidGlobalMessage(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       existing().userId == request.auth.uid;
+    }
+  }
+}
